@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OS-Learning Web App</title>
+  <meta name="claude:search" content="OS-Learning Web App v2 is an interactive operating systems lab with simulators for CPU scheduling, synchronization with an io_uring and eBPF visualizer, the Banker's algorithm, memory allocation and page replacement, and disk scheduling, plus a simulated shell, an adaptive quiz and a built-in project proposal and IEEE-style technical report. People enter their own data, step through animated Gantt charts, process tokens, frame tables and seek graphs, and print the report as a PDF. It uses a warm off-white and deep teal editorial look with frosted glass cards over hardware imagery, and a dark mode, like a modern course lab or algorithm visualizer." />
+  <meta name="description" content="OS-Learning Web App v2 — interactive Operating Systems simulators, adaptive quiz and IEEE-style report. Engineered by Mansour Fakhri & Usman Tariq." />
+
+  <!-- Fonts: Space Grotesk (display), Inter (UI), JetBrains Mono (code / addresses / terminal). System fallbacks offline. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Icons: Font Awesome 6.5.1 (bundled locally; CDN fallback inside the stylesheet) -->
+  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css" />
+
+  <!-- Tailwind CSS 3.4 — pre-built utility file, works offline with zero setup.
+       Regenerate after adding classes: npx tailwindcss -i in.css -o css/tailwind.css -->
+  <link rel="stylesheet" href="css/tailwind.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Restore saved theme / background mode before first paint (default: Cloud Dancer Daylight) -->
+  <script>
+    try {
+      var t = localStorage.getItem('osl2-theme');
+      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+  </script>
+</head>
+<body>
+
+  <!-- ===================== KERNEL BOOT SPLASH ===================== -->
+  <div id="boot" role="status" aria-label="Loading OS-Learning Web App">
+    <div class="boot-box">
+      <div class="boot-title">OS-Learning Web App</div>
+      <div class="boot-sub">Engineered by Mansour Fakhri &amp; Usman Tariq</div>
+      <div id="bootLog"></div>
+      <div class="bar"><div id="bootBar"></div></div>
+      <div class="skip">Click or press any key to skip</div>
+    </div>
+  </div>
+
+  <!-- ===================== PHOTOGRAPHIC STAGE ===================== -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-layer on" data-bg="hero"></div>
+    <div class="bg-layer" data-bg="cpu"></div>
+    <div class="bg-layer" data-bg="mem"></div>
+    <div class="bg-scrim"></div>
+  </div>
+
+  <!-- ===================== SPATIAL NAV BAR ===================== -->
+  <header class="app-header">
+    <div class="flex items-center gap-3 px-4 pt-3 pb-1" style="position:relative">
+      <div class="brand-mark" aria-hidden="true"><span>OS</span></div>
+      <div class="flex flex-col leading-tight">
+        <a href="#home" class="brand-title">OS-Learning Web App</a>
+        <button class="team-badge mt-1" id="teamBadge" aria-expanded="false" aria-controls="teamPop">
+          <span class="av" style="background:var(--wasabi)">MF</span><span class="av" style="background:#7FD0DB">UT</span>
+          <span class="hidden sm:inline">Engineered by Mansour Fakhri &amp; Usman Tariq</span><span class="sm:hidden">Team</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:9px"></i>
+        </button>
+      </div>
+      <div class="team-pop" id="teamPop" role="dialog" aria-label="Team and project">
+        <div class="eyebrow"><i class="fa-solid fa-id-badge"></i> Team &amp; project</div>
+        <div class="grid gap-3 mt-3">
+          <div class="flex items-center gap-3"><span class="team-badge" style="padding:0;border:0;background:none"><span class="av" style="background:var(--wasabi);width:36px;height:36px;font-size:13px">MF</span></span><div><b>Mansour Fakhri</b><div class="small muted">Co-engineer · simulation engines, UI &amp; report</div></div></div>
+          <div class="flex items-center gap-3"><span class="team-badge" style="padding:0;border:0;background:none"><span class="av" style="background:#7FD0DB;width:36px;height:36px;font-size:13px">UT</span></span><div><b>Usman Tariq</b><div class="small muted">Co-engineer · simulation engines, UI &amp; report</div></div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="small muted">Operating Systems semester project (BSCS Semester 5) · OS-Learning v2 · 7 simulators, kernel shell, adaptive quiz and report studio.</div>
+        <div class="btn-row mt-3"><button class="btn btn-sm btn-primary" data-go="docs"><i class="fa-solid fa-file-lines"></i> Proposal &amp; report</button><button class="btn btn-sm" id="teamAbout"><i class="fa-solid fa-circle-info"></i> About</button></div>
+      </div>
+      <div class="ml-auto flex items-center gap-2">
+        <button class="icon-btn" id="btnSound" title="Audio haptics (off)" aria-label="Toggle audio haptics" aria-pressed="false"><i class="fa-solid fa-volume-xmark"></i></button>
+        <button class="icon-btn on" id="btnCinema" title="Background: photographic glass" aria-label="Toggle background cinema or focus mode" aria-pressed="true"><i class="fa-solid fa-image"></i></button>
+        <button class="icon-btn" id="btnTheme" title="Toggle Cloud Dancer / Obsidian" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <button class="icon-btn" id="btnResetAll" title="Reset all simulations" aria-label="Reset all simulations" style="color:var(--fault)"><i class="fa-solid fa-rotate-left"></i></button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Modules"><span class="tab-pill" id="tabPill" aria-hidden="true"></span></nav>
+  </header>
+
+  <!-- ===================== MAIN ===================== -->
+  <main id="main" class="px-4 md:px-6 lg:px-8 py-6 max-w-[1400px] w-full mx-auto">
+
+    <!-- ===== HOME (bento) ===== -->
+    <section class="view" id="view-home" data-title="Home" data-bg="hero">
+      <div class="bento">
+        <div class="card hero-card b-hero tilt" data-tilt>
+          <span class="eyebrow"><i class="fa-solid fa-microchip"></i> Operating Systems · interactive spatial lab · v2</span>
+          <h1 class="mt-4">See the kernel <span class="em">think.</span></h1>
+          <p class="page-sub" style="font-size:17px">Seven simulators that turn scheduling, synchronization, deadlocks, virtual memory and disk I/O into things you can watch, step and break, plus a kernel shell, an adaptive quiz and a print-ready project report.</p>
+          <p class="mt-3" style="font:600 14px var(--sans);color:var(--primary)">Engineered by Mansour Fakhri &amp; Usman Tariq</p>
+          <div class="btn-row mt-5">
+            <button class="btn btn-primary" data-go="cpu"><i class="fa-solid fa-play"></i> Start with CPU scheduling</button>
+            <button class="btn" data-go="docs"><i class="fa-solid fa-file-lines"></i> Proposal &amp; report</button>
+          </div>
+        </div>
+        <div class="card b-bus tilt" data-tilt>
+          <div class="card-title"><i class="fa-solid fa-network-wired"></i> Live system-call data bus</div>
+          <p class="small muted mt-1">Requests travel from user space through the system-call gate into the kernel managers and down to hardware.</p>
+          <svg class="bus-svg mt-3" id="busSvg" viewBox="0 0 420 300" role="img" aria-label="Animated data bus from user space to kernel and hardware"></svg>
+        </div>
+      </div>
+
+      <h2 class="mt-8 mb-3" style="font-size:22px">Simulators</h2>
+      <div class="bento" id="launchGrid"></div>
+
+      <div class="grid gap-4 mt-8" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));">
+        <div class="card">
+          <div class="card-title"><i class="fa-solid fa-layer-group"></i> OS architecture — click any block</div>
+          <p class="small muted mt-1">Follow a request from an application down to the hardware. Press <b>Trace</b> to animate a real system call.</p>
+          <div class="arch mt-4" id="arch"></div>
+        </div>
+        <div class="card flex flex-col">
+          <div class="card-title"><i class="fa-solid fa-microchip"></i> <span id="archTitle">User Space</span></div>
+          <p class="muted mt-2" id="archDesc"></p>
+          <div class="mt-3" id="archExtra"></div>
+          <div class="divider"></div>
+          <div class="card-title"><i class="fa-solid fa-route"></i> Trace a system call</div>
+          <div class="btn-row mt-3">
+            <select class="select" id="traceSel" style="max-width:260px" aria-label="System call to trace">
+              <option value="read">read() — read a file</option>
+              <option value="fork">fork() — create a process</option>
+              <option value="malloc">malloc() → brk/mmap — get memory</option>
+            </select>
+            <button class="btn btn-primary" id="traceBtn"><i class="fa-solid fa-bolt"></i> Trace</button>
+          </div>
+          <ol class="mt-3 small muted grid gap-1 mono" id="traceLog" style="padding-left:18px;list-style:decimal"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Module views are rendered by their JS modules -->
+    <section class="view" id="view-cpu" data-title="CPU Scheduling" data-bg="cpu"></section>
+    <section class="view" id="view-sync" data-title="Concurrency Lab" data-bg="cpu"></section>
+    <section class="view" id="view-deadlock" data-title="Banker's Algorithm" data-bg="cpu"></section>
+    <section class="view" id="view-memory" data-title="Virtual Memory" data-bg="mem"></section>
+    <section class="view" id="view-disk" data-title="Disk & NVMe I/O" data-bg="mem"></section>
+    <section class="view" id="view-terminal" data-title="Kernel Terminal" data-bg="hero"></section>
+    <section class="view" id="view-quiz" data-title="Exam Prep Arena" data-bg="hero"></section>
+    <section class="view" id="view-docs" data-title="Project Docs & Report" data-bg="hero"></section>
+  </main>
+
+  <!-- ===================== FOOTER ===================== -->
+  <footer class="app-footer">
+    <div class="max-w-[1400px] mx-auto grid gap-5" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));">
+      <div>
+        <div class="flex items-center gap-2"><div class="brand-mark" style="width:30px;height:30px;border-radius:9px"><span style="width:24px;height:24px;border-radius:6px;font-size:10px">OS</span></div><b style="color:var(--ink);font-family:var(--display);font-size:16px">OS-Learning Web App</b></div>
+        <p class="mt-2">Engineered by <b style="color:var(--ink)">Mansour Fakhri</b> &amp; <b style="color:var(--ink)">Usman Tariq</b></p>
+        <p class="faint small mt-1">Operating Systems · BSCS Semester 5 · HTML5, Tailwind CSS &amp; vanilla JavaScript · runs fully offline</p>
+      </div>
+      <nav aria-label="Quick jump links"><div class="small faint mb-2" style="font-weight:600">Quick jump</div><div class="flex flex-wrap gap-3" id="footLinks"></div></nav>
+    </div>
+  </footer>
+
+  <!-- ===================== MODALS ===================== -->
+  <div class="modal-bg" id="aboutModal" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal">
+      <div class="flex items-center gap-3">
+        <div class="brand-mark"><span>OS</span></div>
+        <div>
+          <h3 id="aboutTitle" style="font-size:20px">OS-Learning Web App v2</h3>
+          <div class="small muted">Engineered by Mansour Fakhri &amp; Usman Tariq</div>
+        </div>
+      </div>
+      <p class="muted mt-4">An interactive educational platform for Operating Systems. Every simulator runs in your browser with no server and no build step, and works offline.</p>
+      <ul class="mt-3 small muted grid gap-1" style="padding-left:18px;list-style:disc">
+        <li>CPU scheduling — FCFS, SJF, SRTF, Priority (NP &amp; P), Round Robin with an animated process stage</li>
+        <li>Concurrency — Producer–Consumer, Dining Philosophers, io_uring &amp; eBPF visualizer</li>
+        <li>Deadlock — Banker's safety stepper &amp; resource-request algorithm</li>
+        <li>Memory — First/Best/Worst Fit, FIFO/LRU/OPT page replacement</li>
+        <li>Disk &amp; NVMe — FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK</li>
+        <li>Kernel shell with neofetch, adaptive quiz, proposal &amp; IEEE-style report</li>
+      </ul>
+      <p class="small faint mt-4">Background imagery: original renders of a silicon wafer, fiber-optic pathways and circuit traces, bundled in <span class="mono">assets/</span>.</p>
+      <div class="btn-row mt-5 justify-end"><button class="btn btn-primary" data-close>Close</button></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:420px">
+      <h3 style="font-size:18px" id="confirmTitle">Are you sure?</h3>
+      <p class="muted mt-2" id="confirmText"></p>
+      <div class="btn-row mt-5 justify-end">
+        <button class="btn" data-close>Cancel</button>
+        <button class="btn btn-danger" id="confirmOk">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+
+  <!-- ===================== SCRIPTS (load order matters) ===================== -->
+  <script src="js/core.js"></script>
+  <script src="js/scheduling.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/iouring.js"></script>
+  <script src="js/deadlock.js"></script>
+  <script src="js/memory.js"></script>
+  <script src="js/disk.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/docs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
