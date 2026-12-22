@@ -372,8 +372,8 @@ OS-Learning Web App turns the core topics of an Operating Systems course into in
 `;
 
   const DOCS = {
-    proposal: { title: 'Project Proposal', icon: 'fa-file-signature', md: PROPOSAL },
-    report: { title: 'Technical Report', icon: 'fa-file-contract', md: REPORT },
+    proposal: { title: 'Project Proposal', icon: 'fa-file-signature', md: PROPOSAL, pdf: 'docs/OS_WebApp_Proposal.pdf' },
+    report: { title: 'Technical Report', icon: 'fa-file-contract', md: REPORT, pdf: 'docs/OS_WebApp_Report.pdf' },
   };
 
   /* ---------------- Minimal, safe Markdown renderer ----------------
@@ -433,7 +433,7 @@ OS-Learning Web App turns the core topics of an Operating Systems course into in
 
   /* ---------------- UI ---------------- */
   const { $, $$, toast } = OS;
-  let root, current = 'proposal';
+  let root, current = 'proposal', mode = 'pdf';
 
   function today() {
     return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -442,9 +442,22 @@ OS-Learning Web App turns the core topics of an Operating Systems course into in
   function render() {
     const d = DOCS[current];
     $$('#docTabs button').forEach((b) => b.classList.toggle('on', b.dataset.doc === current));
+    $$('#docMode button').forEach((b) => b.classList.toggle('on', b.dataset.mode === mode));
+    const toc = $('#docToc');
+    if (mode === 'pdf') {
+      toc.innerHTML = '';
+      toc.style.display = 'none';
+      $('#docPrintBtn').innerHTML = '<i class="fa-solid fa-up-right-from-square"></i> Open Final PDF';
+      $('#docPrint').innerHTML = `<div class="doc-paper" style="padding:0;overflow:hidden">
+        <iframe src="${d.pdf}#view=FitH" title="${d.title} (final PDF)" style="width:100%;height:85vh;border:0;display:block"></iframe>
+      </div>
+      <p class="page-sub mt-2">Showing the final submitted ${d.title} (<a href="${d.pdf}" target="_blank" rel="noopener">${d.pdf}</a>). If it does not appear, open it with the button above.</p>`;
+      return;
+    }
+    toc.style.display = '';
+    $('#docPrintBtn').innerHTML = '<i class="fa-solid fa-print"></i> Export / Print Official PDF';
     const html = renderMarkdown(d.md);
-    const toc = [...d.md.matchAll(/^## (.+)$/gm)].map((m) => `<a href="#${slug(m[1])}" data-toc="${slug(m[1])}">${m[1].replace(/\*/g, '')}</a>`).join('');
-    $('#docToc').innerHTML = toc;
+    toc.innerHTML = [...d.md.matchAll(/^## (.+)$/gm)].map((m) => `<a href="#${slug(m[1])}" data-toc="${slug(m[1])}">${m[1].replace(/\*/g, '')}</a>`).join('');
     $('#docPrint').innerHTML = `<article class="doc-paper">
       <div class="doc-head"><span>OS-Learning Web App · ${d.title}</span><span>Mansour Fakhri &amp; Usman Tariq · ${today()}</span></div>
       ${html}
@@ -487,6 +500,7 @@ OS-Learning Web App turns the core topics of an Operating Systems course into in
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="seg" id="docTabs" role="tablist">${Object.entries(DOCS).map(([k, d]) => `<button data-doc="${k}" role="tab"><i class="fa-solid ${d.icon}"></i> ${d.title}</button>`).join('')}</div>
           <div class="btn-row">
+            <div class="seg" id="docMode" role="tablist"><button data-mode="pdf" role="tab"><i class="fa-solid fa-file-pdf"></i> Final PDF</button><button data-mode="web" role="tab"><i class="fa-solid fa-align-left"></i> Web text</button></div>
             <button class="btn btn-sm" id="docCopy"><i class="fa-brands fa-markdown"></i> Copy as Markdown</button>
             <button class="btn btn-sm btn-primary" id="docPrintBtn"><i class="fa-solid fa-print"></i> Export / Print Official PDF</button>
           </div>
@@ -496,7 +510,8 @@ OS-Learning Web App turns the core topics of an Operating Systems course into in
       <div class="mt-4" id="docPrint"></div>`;
     $('#docTabs').onclick = (e) => { const b = e.target.closest('[data-doc]'); if (b) { current = b.dataset.doc; render(); } };
     $('#docCopy').onclick = copyMd;
-    $('#docPrintBtn').onclick = printDoc;
+    $('#docPrintBtn').onclick = () => (mode === 'pdf' ? window.open(DOCS[current].pdf, '_blank') : printDoc());
+    $('#docMode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) { mode = b.dataset.mode; render(); } };
     $('#docToc').addEventListener('click', (e) => {
       const a = e.target.closest('[data-toc]');
       if (!a) return;
