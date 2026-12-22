@@ -133,22 +133,22 @@ t('Markdown renderer: headings, lists, tables, code', () => {
   ['<h1 id="t">T</h1>', '<h2 id="sec-one">', '<ul><li>a <strong>b</strong></li><li><code>c</code></li></ul>', '<ol><li>x</li></ol>', '<th>A</th>', '<td>2</td>', '<pre><code>x &lt; y</code></pre>'].forEach((frag) => assert.ok(h.includes(frag), frag));
 });
 t('Markdown renderer escapes HTML', () => { const h = renderMarkdown('<script>alert(1)</script> & "q"'); assert.ok(!h.includes('<script>')); assert.ok(h.includes('&lt;script&gt;') && h.includes('&amp;')); });
-t('Proposal names both authors and all 7 required sections', () => {
+t('Proposal names both authors and all 5 required sections', () => {
   const md = DOCS.proposal.md;
-  assert.ok(md.includes('OS-Learning Web App: An Interactive Visual Simulation Platform for Modern Operating Systems Concepts'));
-  assert.ok(md.includes('Mansour Fakhri & Usman Tariq'));
-  ['Abstract', 'Problem Statement', 'Project Objectives', 'Proposed System Architecture', 'Scope & Core OS Modules', '2026 UI/UX Design & Technology Stack', 'Development Milestones & Expected Outcomes'].forEach((sec, i) => assert.ok(md.includes(`## ${i + 1}. ${sec}`), sec));
+  assert.ok(md.includes('OS-Learning Web App: An Interactive Visual Simulation Platform for Operating Systems Concepts'));
+  assert.ok(md.includes('Mansour Fakhri') && md.includes('Usman Tariq'));
+  ['Problem Statement', 'OS Concepts Covered', 'Planned Features', 'Tools', 'Work Split'].forEach((sec, i) => assert.ok(md.includes(`## ${i + 1}. ${sec}`), sec));
 });
-t('Technical report names both authors and all 6 required sections', () => {
+t('Technical report names both authors and all 7 required sections', () => {
   const md = DOCS.report.md;
-  assert.ok(md.includes('Design, Algorithmic Implementation, and Verification of the OS-Learning Web App v2'));
-  assert.ok(md.includes('Mansour Fakhri & Usman Tariq'));
-  ['Executive Summary', 'System Architecture & Modular File Structure', 'Algorithmic Design & Complexity Analysis', '2026 Spatial UI/UX Design Rationale', 'Automated Testing & Edge-Case Verification Matrix', 'Limitations & Future Work'].forEach((sec, i) => assert.ok(md.includes(`## ${i + 1}. ${sec}`), sec));
+  assert.ok(md.includes('OS-Learning Web App: An Interactive Visual Simulation Platform for Operating Systems Concepts'));
+  assert.ok(md.includes('Mansour Fakhri') && md.includes('Usman Tariq'));
+  ['Introduction and Problem Statement', 'Background', 'System Design', 'Implementation', 'Testing and Results', 'Challenges, Limitations and Future Work', 'Conclusion'].forEach((sec, i) => assert.ok(md.includes(`## ${i + 1}. ${sec}`), sec));
 });
 t('Report test count matches this suite', () => {
   // this is the last test, so `total` now counts every test in the suite, including itself
   assert.strictEqual(TEST_COUNT, total, `docs.js says ${TEST_COUNT}, suite has ${total}`);
-  const matrix = DOCS.report.md.split('## 5.')[1].split('## 6.')[0].split('\n').filter((l) => /^\| [A-Za-z]/.test(l) && !l.startsWith('| Area')).map((l) => +l.trim().split('|').slice(-2, -1)[0]);
+  const matrix = DOCS.report.md.split('\n## 5.')[1].split('\n## 6.')[0].split('\n').filter((l) => /^\| [A-Za-z]/.test(l) && !l.startsWith('| Area')).map((l) => +l.trim().split('|').slice(-2, -1)[0]);
   assert.strictEqual(matrix.reduce((a, b) => a + b, 0), TEST_COUNT, 'verification matrix rows must add up to the total');
 });
 

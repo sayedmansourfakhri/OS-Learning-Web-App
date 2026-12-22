@@ -11,102 +11,109 @@
   /** Number of automated checks in tests/engine.test.js (the test suite asserts this matches). */
   const TEST_COUNT = 52;
 
-  const PROPOSAL = `# OS-Learning Web App: An Interactive Visual Simulation Platform for Modern Operating Systems Concepts
+  const PROPOSAL = `# OS-Learning Web App: An Interactive Visual Simulation Platform for Operating Systems Concepts
 
-**Authors:** Mansour Fakhri & Usman Tariq
-**Course:** Operating Systems — BSCS Semester 5
-**Document:** Formal Project Proposal
+**Project Proposal (Deliverable D1)** · Bahria University, Islamabad E-8 Campus · Department of Computer Science
+**Course:** Operating Systems Lab (CSL 320) · BS (CS)-5 (B) Morning · Fall 2026
+**Instructor:** Sabira Feroz · **Date:** December 2026
 
----
+| Group member | Enrollment number |
+| --- | --- |
+| Mansour Fakhri | 01-134251-109 |
+| Usman Tariq | 01-134242-162 |
 
-## 1. Abstract
+## 1. Problem Statement
 
-Operating Systems is taught largely through static diagrams and hand-worked tables, yet its core ideas — preemption, synchronization, deadlock and virtual memory — are about *behaviour over time*. This project proposes **OS-Learning Web App**, a browser-based platform that turns those ideas into interactive, step-by-step spatial simulations. Students enter their own processes, resource matrices, reference strings and request queues, then watch every scheduling decision, semaphore operation, safety check, page fault and disk seek unfold tick by tick, with the governing formulas beside each view. The platform runs entirely on the client, needs no installation or server, works offline, and adds modern kernel context such as Linux io_uring and eBPF so that classroom theory connects to how current kernels actually work.
+Operating Systems concepts such as preemptive scheduling, semaphores, deadlock avoidance and page replacement are usually learned from static textbook tables. Students can memorize a Gantt chart or a safe sequence without seeing why each decision was made, and they rarely see a producer block on a full buffer or a page fault evict a victim. We will build **OS-Learning Web App**, a browser-based platform where students enter their own input and step through every scheduling decision, semaphore operation, safety check, page fault and disk seek, tick by tick, with the governing formulas beside each view. It runs fully in the browser, works offline and needs no installation.
 
-## 2. Problem Statement
+## 2. OS Concepts Covered
 
-Textbook figures freeze dynamic processes into a single frame, which leaves several concepts hard to grasp:
+| Area | Concepts and algorithms |
+| --- | --- |
+| CPU scheduling | FCFS, SJF, SRTF, Priority (non-preemptive and preemptive), Round Robin; animated Gantt chart; CT, TAT, WT, RT; comparison of all algorithms |
+| Process synchronization | Bounded-buffer producer–consumer with a mutex and counting semaphores; dining philosophers with deadlock and a resource-hierarchy fix |
+| Deadlock | Banker's safety algorithm, resource-request algorithm, Need matrix, animated Work vector |
+| Memory management | First, Best and Worst Fit; internal and external fragmentation; FIFO, LRU and Optimal page replacement; Belady's anomaly |
+| Disk scheduling | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with seek-path graph and total head movement |
+| Modern kernel I/O | Blocking read() vs Linux io_uring submission/completion rings, SQPOLL, eBPF latency probe |
 
-- **Preemptive scheduling.** A Gantt chart shows *where* a process ran but not *why* it was preempted at that instant, or how the ready queue looked at each tick.
-- **Concurrency.** Race conditions and blocking depend on interleavings. A static diagram cannot show a producer blocked on a full buffer being woken by a consumer's \`signal()\`.
-- **Deadlock.** The Banker's safety algorithm is a sequence of comparisons (Need ≤ Work). Students often memorize the final safe sequence without understanding how Work evolves.
-- **Virtual memory.** Page-replacement behaviour, and counter-intuitive effects such as Belady's anomaly, only become clear when many reference strings and frame counts can be tried quickly.
+## 3. Planned Features
 
-Existing visualizers are typically single-topic, desktop-only or dated, and rarely connect the classic algorithms to features of modern kernels.
+- **Seven interactive simulators** with play, pause, step back, step forward and speed control.
+- **Step-by-step visuals:** process tokens moving Ready → CPU → Terminated, buffer slots, Need ≤ Work checks, frame tables with hits and faults, and a self-drawing seek path.
+- **Simulated kernel shell** (\`ps\`, \`top\`, \`kill\`, \`meminfo\`, \`uname\`) bound to live simulator state.
+- **Adaptive exam-prep quiz** that picks the next question from the student's weakest topic.
+- **Input validation** with clear messages for negative values, a zero quantum, empty lists and out-of-range cylinders.
+- **Automated tests** of every engine against published textbook answers, run with \`node tests/engine.test.js\`.
 
-## 3. Project Objectives
+## 4. Tools
 
-1. **Interactive visualization.** Build step-through simulators (play, pause, step back, step forward, speed control) for CPU scheduling, synchronization, deadlock avoidance, memory management and disk scheduling.
-2. **Zero-latency browser execution.** Run every algorithm client-side in plain JavaScript, with no server round trips, no build step and full offline support.
-3. **Correctness first.** Verify each engine against published textbook answers with automated tests, and reject invalid input with clear messages instead of producing NaN, negative times or infinite loops.
-4. **Modern kernel parity.** Explain how real Linux and Windows kernels implement each concept, and add a spotlight on io_uring submission/completion rings and eBPF tracing.
-5. **Assessment.** Provide an adaptive exam-preparation quiz with an explanation for every answer option.
-6. **Accessible, responsive design.** Support phones (360 px), tablets (768 px) and desktops (1440 px+), keyboard focus, reduced-motion preferences and measured colour contrast.
+| Item | Choice |
+| --- | --- |
+| Languages | HTML5, CSS3 (Tailwind CSS 3.4), vanilla JavaScript (ES6+) |
+| Environment | Any modern browser (Chrome, Edge, Firefox, Safari); runs offline, no build step |
+| Testing | Node.js test suite with textbook cases and randomized property tests |
+| Design | 2026 palette: Cloud Dancer, Transformative Teal, Electric Wasabi, Persimmon; light and dark modes |
+| Version control | Git and GitHub: https://github.com/sayedmansourfakhri/OS-Learning-Web-App |
 
-## 4. Proposed System Architecture
+## 5. Work Split
 
-The system is a **modular client-side simulation engine** beneath a **spatial glassmorphic UI layer**.
-
-- **Simulation engines** — one pure, DOM-free module per topic (scheduling, deadlock, memory, disk, io_uring model, quiz picker). Each takes plain data and returns a full trace of states, so the same code is used by the UI and by the Node.js test suite.
-- **Shared core** — validation, a reusable step **Player**, spring-physics and FLIP animation helpers, Web Audio haptics, toasts and a module registry.
-- **Renderers** — each module turns an engine trace into DOM and SVG (Gantt chart, process-token stage, semaphore panels, matrices, frame tables, seek graphs).
-- **Shell** — navigation with hash routing, theme and background modes, Reset All and the document studio.
-
-\`\`\`
-User input ─▶ validation ─▶ engine (pure) ─▶ trace[] ─▶ Player(step i) ─▶ DOM / SVG renderer
-                                                    └──▶ Node.js tests (same engine)
-\`\`\`
-
-## 5. Scope & Core OS Modules
-
-| Module | Scope |
-|---|---|
-| CPU Scheduling | FCFS, SJF, SRTF, Priority (non-preemptive and preemptive), Round Robin; animated Gantt chart and process-token stage; CT/TAT/WT/RT; comparison of all six |
-| Concurrency & io_uring | Bounded-buffer Producer–Consumer with mutex and counting semaphores; Dining Philosophers (naive deadlock vs resource hierarchy); blocking syscalls vs io_uring SQ/CQ rings with an eBPF latency probe |
-| Banker's Deadlock Avoidance | Editable Allocation, Max and Available; Need matrix; animated safety stepper; resource-request algorithm |
-| Virtual Memory / Paging | First, Best and Worst Fit with internal and external fragmentation; FIFO, LRU and Optimal page replacement; Belady's anomaly |
-| Disk I/O | FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK with a seek-path graph and total head movement; NVMe context |
-| Interactive Kernel Shell | Simulated commands (ps, top, kill, meminfo, neofetch, uname) bound to live simulator state |
-
-Out of scope: executing real kernel code, multi-core scheduling and file-system simulation (see Future Work in the technical report).
-
-## 6. 2026 UI/UX Design & Technology Stack
-
-- **Design tokens.** Pantone 2026 *Cloud Dancer* (#F4F3EF) canvas with #EAE7DF cards, *Transformative Teal* (#0F5C6E / #197B88) for structure and active states, *Persimmon* (#FF5C34) for preemptions, page faults and deadlocks, *Electric Wasabi* (#D8E63C) for execution, hits and safe states, and *Plum Noir* (#2B1924) for typography and the terminal. A dark *Obsidian Silicon* mode reuses the same accents.
-- **Imagery.** Three hardware backgrounds (silicon wafer, fiber-optic pathways, circuit traces) are bundled locally in \`assets/\` and sit under frosted-glass cards (\`backdrop-filter: blur(18px)\`). A Focus toggle switches to a plain Cloud Dancer canvas.
-- **Motion.** Spring-physics navigation pill, staggered entrance animations, magnetic 3D tilt, FLIP-animated process tokens and packets; all motion respects \`prefers-reduced-motion\`.
-- **Audio haptics.** Optional Web Audio API oscillator ticks for clock steps, page faults and deadlocks — no audio files.
-- **Stack.** Semantic HTML5, Tailwind CSS 3.4 (pre-built utility file), vanilla ES6+ JavaScript, Font Awesome icons, Inter, Space Grotesk and JetBrains Mono. No framework or build step is required to run.
-
-## 7. Development Milestones & Expected Outcomes
-
-| Phase | Weeks | Deliverables |
-|---|---|---|
-| 1. Foundations | 1–3 | Requirements, design tokens, app shell, validation and Player core, CPU scheduling engine with tests |
-| 2. Core simulators | 4–7 | Synchronization lab, Banker's algorithm, memory allocation and page replacement, disk scheduling |
-| 3. Modern extensions | 8–11 | io_uring/eBPF visualizer, kernel shell, adaptive quiz, motion and audio layer, responsive pass |
-| 4. Verification & report | 12–14 | Full test suite, accessibility and cross-device checks, technical report, live demo |
-
-**Expected outcomes**
-
-- A working, offline-capable platform covering six OS topic areas plus assessment.
-- Every algorithm verified against textbook answers by an automated test suite.
-- **Planned evaluation of educational impact:** a short pre-test and post-test built from the quiz bank, given to volunteer classmates before and after one session with the simulators, comparing mean scores per topic. This measures learning gain directly instead of relying on opinion surveys.
+| Member | Responsibilities | Share |
+| --- | --- | --- |
+| Mansour Fakhri | CPU scheduling engine and UI, memory management, disk scheduling, app shell, design system and animations | 50% |
+| Usman Tariq | Synchronization lab, io_uring visualizer, Banker's algorithm, kernel shell, quiz, test suite | 50% |
+| Both | Technical report, presentation slides, demo video and viva preparation | — |
 `;
 
-  const REPORT = `# Design, Algorithmic Implementation, and Verification of the OS-Learning Web App v2
+  const REPORT = `# OS-Learning Web App: An Interactive Visual Simulation Platform for Operating Systems Concepts
 
-**Authors:** Mansour Fakhri & Usman Tariq
-**Course:** Operating Systems — BSCS Semester 5
-**Document:** Technical & Engineering Report (IEEE style)
+**Technical Report (Deliverable D3)** · Operating Systems Lab (CSL 320) · Bahria University, Islamabad E-8 Campus
+**Group:** Mansour Fakhri (01-134251-109) · Usman Tariq (01-134242-162) · **Submitted to:** Sabira Feroz · December 2026
+**Source code:** https://github.com/sayedmansourfakhri/OS-Learning-Web-App
 
----
+## Abstract
 
-## 1. Executive Summary
+Operating Systems concepts such as preemptive scheduling, semaphores, deadlock avoidance and page replacement describe behaviour over time, yet they are usually taught with static tables. This project presents **OS-Learning Web App**, a browser-based platform of seven interactive simulators (CPU scheduling, process synchronization, Linux io_uring, Banker's deadlock avoidance, memory management, disk scheduling and a simulated kernel shell) plus an adaptive exam-preparation quiz. Students enter their own processes, matrices, reference strings and request queues, then step through every decision tick by tick with the governing formulas beside each view. Each algorithm is implemented as a pure engine that returns a complete state trace, which an animated renderer replays. The engines are verified by ${TEST_COUNT} automated checks against published textbook answers and randomized property tests, all of which pass. The application runs entirely on the client, needs no installation, works offline and adapts from phones to desktops.
 
-OS-Learning Web App v2 is a client-side platform of seven interactive Operating Systems simulators, a simulated kernel shell, an adaptive quiz and this document studio. Each algorithm lives in a pure engine that produces a complete state trace; renderers replay that trace one step at a time with animation. The engines are verified by **${TEST_COUNT} automated checks** run with Node.js, including randomized property tests, and all of them pass. The interface implements a 2026 editorial spatial design (Cloud Dancer, Transformative Teal, Persimmon, Electric Wasabi, Plum Noir) with measured WCAG contrast, works offline, and adapts from 360 px phones to 1440 px+ desktops.
+## 1. Introduction and Problem Statement
 
-## 2. System Architecture & Modular File Structure
+Textbook figures freeze dynamic processes into a single frame. A Gantt chart shows where a process ran but not why it was preempted at that instant; a producer–consumer diagram cannot show a producer blocking on a full buffer and being woken by a consumer's \`signal()\`; the Banker's safe sequence is memorized without seeing how the Work vector evolves; and Belady's anomaly only becomes convincing when many frame counts can be tried quickly. Existing visualizers are usually single-topic, desktop-only or dated, and rarely connect classic algorithms to modern kernels.
+
+OS-Learning Web App addresses this by turning each topic into an interactive, step-by-step simulation that runs on the student's own input, in any modern browser, without installation.
+
+### 1.1 Objectives
+
+1. Build step-through simulators (play, pause, step back, step forward, speed control) for CPU scheduling, synchronization, deadlock avoidance, memory management and disk scheduling.
+2. Run every algorithm client-side in plain JavaScript, with no server, no build step and full offline support.
+3. Verify each engine against published textbook answers with automated tests, and reject invalid input with clear messages.
+4. Connect theory to modern kernels with an io_uring and eBPF visualizer and a simulated kernel shell.
+5. Support self-assessment with an adaptive quiz that explains every answer option.
+
+## 2. Background
+
+### 2.1 CPU scheduling
+
+The short-term scheduler selects a process from the ready queue each time the CPU becomes free or a preemption occurs. **FCFS** serves processes in arrival order and suffers from the convoy effect. **SJF** picks the shortest burst and minimizes average waiting time; its preemptive form, **SRTF**, preempts when a shorter job arrives. **Priority** scheduling (preemptive or not) can starve low-priority work. **Round Robin** gives each process a time quantum, trading throughput for response time. The metrics used are completion time (CT), turnaround time (TAT = CT − AT), waiting time (WT = TAT − BT) and response time (RT).
+
+### 2.2 Process synchronization
+
+When processes share data, a race condition occurs if the result depends on the order of execution. The **bounded-buffer producer–consumer** problem is solved with a mutex for mutual exclusion and two counting semaphores, \`empty\` and \`full\`. The **dining philosophers** problem shows how naive lock acquisition leads to circular wait; imposing a global ordering on the forks (resource hierarchy) prevents deadlock.
+
+### 2.3 Deadlock and the Banker's algorithm
+
+Deadlock requires mutual exclusion, hold-and-wait, no preemption and circular wait. The **Banker's algorithm** avoids deadlock by granting a request only if the resulting state is safe: there must be a sequence in which every process's remaining Need can be met from the available Work, after which it releases its allocation.
+
+### 2.4 Memory management
+
+Contiguous allocation places processes in holes using **First Fit**, **Best Fit** or **Worst Fit**, causing external fragmentation that compaction can remove. With paging, a page-replacement policy chooses a victim frame on a fault: **FIFO**, **LRU** or **Optimal**. FIFO can show **Belady's anomaly**, where adding frames increases faults.
+
+### 2.5 Disk scheduling
+
+Seek time dominates disk access. **FCFS**, **SSTF**, **SCAN**, **C-SCAN**, **LOOK** and **C-LOOK** order the request queue to reduce total head movement, with different fairness. On NVMe SSDs there is no seek, and the bottleneck moves to the software I/O path, which is what Linux **io_uring** addresses with shared submission and completion rings.
+
+## 3. System Design
+
+### 3.1 Architecture
 
 The application is a single page with no server component. Scripts load in a fixed order; each module registers itself with the core registry, and \`app.js\` boots them.
 
@@ -131,68 +138,29 @@ tests/engine.test.js  ${TEST_COUNT} automated checks
 
 **Data flow.** User input → validation (\`OS.toInt\`, \`OS.toIntList\`) → pure engine → trace array → \`Player\` (index *i*) → renderer draws state *i* into DOM/SVG. A small shared state store (\`OS.state\`) holds the current process table, memory map and paging statistics so that the kernel shell can read them; \`kill P2\` in the shell calls back into the CPU module and removes that process.
 
-**Animation layer.** Process tokens are persistent DOM nodes. On every tick the renderer measures them, moves them to their new lane (Not arrived, Ready, CPU, Terminated) and plays a FLIP transform with a spring-like curve. Navigation uses a critically tuned spring integrated with \`requestAnimationFrame\`.
 
-## 3. Algorithmic Design & Complexity Analysis
+### 3.2 Data structures
 
-### 3.1 CPU scheduling
+| Structure | Fields | Used by |
+|---|---|---|
+| Process | \`pid\`, \`at\` (arrival), \`bt\` (burst), \`pr\` (priority), \`rem\` (remaining), \`ct\`, \`tat\`, \`wt\`, \`rt\` | CPU scheduling, kernel shell |
+| Trace step | tick, ready queue, running process, Gantt segments, event log | every simulator via \`Player\` |
+| Banker state | \`allocation[n][m]\`, \`max[n][m]\`, \`need[n][m]\`, \`available[m]\`, \`work[m]\`, \`finish[n]\` | Banker's algorithm |
+| Memory map | ordered list of blocks \`{start, size, owner}\`; holes are blocks with no owner | allocation, compaction |
+| Frame table | \`frames[k]\` plus per-algorithm metadata (FIFO queue, LRU timestamps, next-use distance) | page replacement |
+| Request queue | cylinder list, head position, direction, disk size | disk scheduling |
+| Semaphore | integer value plus FIFO wait queue of blocked threads | producer–consumer, dining philosophers |
+| Shared state \`OS.state\` | current process table, memory map, paging statistics | kernel shell |
 
-One tick-based simulator handles all six policies, so simultaneous arrivals and preemptions occur at exact integer ticks. At each tick it (1) admits arrivals, (2) checks preemption or quantum expiry, (3) dispatches, and (4) executes one time unit. Ties go to the earlier arrival, then the lower process number. Preemption happens only when the newcomer is *strictly* better. In Round Robin, processes arriving at the instant a quantum expires are queued before the preempted process. A hard guard (last arrival + Σ burst + 5 ticks) makes infinite loops impossible.
+### 3.3 Flowcharts and state diagrams
 
-\`\`\`
-TAT = CT − AT        WT = TAT − BT        RT = first dispatch − AT
-CPU utilization = Σ BT / (last CT − first AT) × 100%
-Throughput      = n / (last CT − first AT)
-\`\`\`
+*Figure 1. Process state model used by the CPU module (New → Ready → Running → Terminated, with preemption back to Ready). (figure in the PDF report)*
 
-### 3.2 Banker's algorithm
+*Figure 2. Bounded-buffer producer–consumer with mutex and counting semaphores. (figure in the PDF report)*
 
-\`\`\`
-Need[i][j] = Max[i][j] − Allocation[i][j]
-Work = Available;  repeat: find i with Finish[i] = false and Need[i] ≤ Work
-                   Work = Work + Allocation[i];  Finish[i] = true
-safe ⇔ Finish[i] = true for every i
-\`\`\`
+*Figure 3. Banker's safety algorithm flowchart. (figure in the PDF report)*
 
-The scan continues from the process after each grant and wraps around, which reproduces the textbook sequence ⟨P1, P3, P4, P0, P2⟩. The request algorithm checks Request ≤ Need (else error), Request ≤ Available (else wait), then tentatively allocates and runs the safety check.
-
-### 3.3 Memory
-
-\`\`\`
-Internal fragmentation = Σ (allocated − requested)
-External fragmentation = total free − largest hole
-Hit ratio = hits / references
-\`\`\`
-
-FIFO evicts the earliest-loaded frame, LRU the least recently used page, and OPT the page whose next use is farthest away (never used = ∞). Ties go to the frame loaded earliest.
-
-### 3.4 Disk
-
-\`\`\`
-Total head movement = Σ |cylinder(k) − cylinder(k−1)|
-\`\`\`
-
-SCAN and C-SCAN touch the disk edge; LOOK and C-LOOK turn at the last request. A setting controls whether the C-SCAN/C-LOOK return jump is counted, because textbooks differ.
-
-### 3.5 Complexity summary
-
-| Algorithm | Implementation here | Time | Space | Note |
-|---|---|---|---|---|
-| FCFS, Round Robin | FIFO queue, tick loop | O(T + n) | O(T + n) | T = makespan |
-| SJF, SRTF, Priority | linear scan per decision | O(T · n) | O(T + n) | a binary min-heap would give O(T log n) |
-| Banker's safety | repeated scan | O(m · n²) | O(m · n) | m resource types |
-| Resource request | checks + safety | O(m · n²) | O(m · n) | |
-| First / Best / Worst Fit | scan of h holes | O(h) | O(h) | free + merge O(h) |
-| FIFO page replacement | per-frame load time | O(r · f) | O(f) | r references, f frames |
-| LRU page replacement | per-page last-use map | O(r · f) | O(f + p) | O(r) with hash map + linked list |
-| Optimal (OPT) | forward search per fault | O(r² · f) worst | O(f) | needs future references |
-| SSTF | nearest-pending scan | O(n²) | O(n) | |
-| SCAN / C-SCAN / LOOK / C-LOOK | sort + sweep | O(n log n) | O(n) | |
-| Adaptive quiz pick | topic statistics | O(q) | O(t) | q questions, t topics |
-
-The table states the complexity of *this* implementation. The tick-based design trades asymptotic speed for a complete, replayable trace, which is the purpose of a teaching tool; inputs are bounded (12 processes, burst ≤ 50, 40 references, 50 disk requests) so every run finishes in milliseconds.
-
-## 4. 2026 Spatial UI/UX Design Rationale
+### 3.4 Interface design
 
 Contrast ratios were computed with the WCAG 2.1 relative-luminance formula. AA requires 4.5:1 for normal text and 3:1 for large text and UI components.
 
@@ -215,9 +183,92 @@ Contrast ratios were computed with the WCAG 2.1 relative-luminance formula. AA r
 
 **Motion and accessibility.** All transitions are disabled under \`prefers-reduced-motion\`; tilt effects only run with a fine pointer; every control has a visible focus ring; primary controls are at least 40 px tall (compact secondary buttons 34 px); inputs use 16 px text to prevent zoom on iOS; audio haptics are off by default.
 
-## 5. Automated Testing & Edge-Case Verification Matrix
+## 4. Implementation
 
-The suite (\`node tests/engine.test.js\`) loads the same engine code the browser uses. Result: **${TEST_COUNT} / ${TEST_COUNT} passing**.
+### 4.1 Key modules and algorithms
+
+### 4.1.1 CPU scheduling
+
+One tick-based simulator handles all six policies, so simultaneous arrivals and preemptions occur at exact integer ticks. At each tick it (1) admits arrivals, (2) checks preemption or quantum expiry, (3) dispatches, and (4) executes one time unit. Ties go to the earlier arrival, then the lower process number. Preemption happens only when the newcomer is *strictly* better. In Round Robin, processes arriving at the instant a quantum expires are queued before the preempted process. A hard guard (last arrival + Σ burst + 5 ticks) makes infinite loops impossible.
+
+\`\`\`
+TAT = CT − AT        WT = TAT − BT        RT = first dispatch − AT
+CPU utilization = Σ BT / (last CT − first AT) × 100%
+Throughput      = n / (last CT − first AT)
+\`\`\`
+
+### 4.1.2 Banker's algorithm
+
+\`\`\`
+Need[i][j] = Max[i][j] − Allocation[i][j]
+Work = Available;  repeat: find i with Finish[i] = false and Need[i] ≤ Work
+                   Work = Work + Allocation[i];  Finish[i] = true
+safe ⇔ Finish[i] = true for every i
+\`\`\`
+
+The scan continues from the process after each grant and wraps around, which reproduces the textbook sequence ⟨P1, P3, P4, P0, P2⟩. The request algorithm checks Request ≤ Need (else error), Request ≤ Available (else wait), then tentatively allocates and runs the safety check.
+
+### 4.1.3 Memory
+
+\`\`\`
+Internal fragmentation = Σ (allocated − requested)
+External fragmentation = total free − largest hole
+Hit ratio = hits / references
+\`\`\`
+
+FIFO evicts the earliest-loaded frame, LRU the least recently used page, and OPT the page whose next use is farthest away (never used = ∞). Ties go to the frame loaded earliest.
+
+### 4.1.4 Disk
+
+\`\`\`
+Total head movement = Σ |cylinder(k) − cylinder(k−1)|
+\`\`\`
+
+SCAN and C-SCAN touch the disk edge; LOOK and C-LOOK turn at the last request. A setting controls whether the C-SCAN/C-LOOK return jump is counted, because textbooks differ.
+
+### 4.1.5 Complexity summary
+
+| Algorithm | Implementation here | Time | Space | Note |
+|---|---|---|---|---|
+| FCFS, Round Robin | FIFO queue, tick loop | O(T + n) | O(T + n) | T = makespan |
+| SJF, SRTF, Priority | linear scan per decision | O(T · n) | O(T + n) | a binary min-heap would give O(T log n) |
+| Banker's safety | repeated scan | O(m · n²) | O(m · n) | m resource types |
+| Resource request | checks + safety | O(m · n²) | O(m · n) | |
+| First / Best / Worst Fit | scan of h holes | O(h) | O(h) | free + merge O(h) |
+| FIFO page replacement | per-frame load time | O(r · f) | O(f) | r references, f frames |
+| LRU page replacement | per-page last-use map | O(r · f) | O(f + p) | O(r) with hash map + linked list |
+| Optimal (OPT) | forward search per fault | O(r² · f) worst | O(f) | needs future references |
+| SSTF | nearest-pending scan | O(n²) | O(n) | |
+| SCAN / C-SCAN / LOOK / C-LOOK | sort + sweep | O(n log n) | O(n) | |
+| Adaptive quiz pick | topic statistics | O(q) | O(t) | q questions, t topics |
+
+The table states the complexity of *this* implementation. The tick-based design trades asymptotic speed for a complete, replayable trace, which is the purpose of a teaching tool; inputs are bounded (12 processes, burst ≤ 50, 40 references, 50 disk requests) so every run finishes in milliseconds.
+
+
+### 4.2 Browser APIs used
+
+The web platform plays the role that system calls play in a native program. The application uses:
+
+| API | Purpose |
+|---|---|
+| DOM and SVG | drawing Gantt charts, process tokens, matrices, frame tables and seek graphs |
+| \`requestAnimationFrame\` | spring-physics navigation and FLIP animation of process tokens |
+| CSS \`backdrop-filter\`, custom properties | frosted-glass cards and light/dark design tokens |
+| Web Audio API | optional oscillator ticks for clock steps, page faults and deadlocks |
+| \`location.hash\` / \`hashchange\` | routing between the seven modules |
+| \`matchMedia('(prefers-reduced-motion)')\` | turning motion off for accessibility |
+| \`window.print()\` with a print stylesheet | exporting the proposal and report to PDF |
+| Node.js \`require\` / \`assert\` | running the same engines in the automated test suite |
+
+### 4.3 Synchronization approach
+
+JavaScript in the browser is single-threaded, so the concurrency lab **models** threads and semaphores deterministically rather than running real threads. Each semaphore is an integer plus a FIFO wait queue. A \`wait()\` on a zero semaphore moves the calling thread into the wait queue and marks it *blocked*; a \`signal()\` increments the value or wakes the thread at the head of the queue. Producer and consumer actions are interleaved by a scheduler step, so students can force a full buffer, an empty buffer or a race-free interleaving and watch blocking and wake-up happen. For the dining philosophers, the naive mode lets every philosopher take the left fork first, which produces circular wait that the module detects and highlights; the fixed mode orders forks by number (resource hierarchy), which removes circular wait. Because the model is deterministic, every run can be replayed and tested.
+
+## 5. Testing and Results
+
+### 5.1 Test cases
+
+The suite (\`node tests/engine.test.js\`) loads the same engine code the browser uses. Result: **52 / 52 passing**.
 
 | Area | What is verified | Checks |
 |---|---|---|
@@ -235,7 +286,41 @@ The suite (\`node tests/engine.test.js\`) loads the same engine code the browser
 
 **Input guards (verified in the browser):** a zero or negative time quantum, negative or zero burst times, non-integers, empty reference strings, frames outside 1–7 and disk cylinders outside the disk are all rejected with an inline message and a red field, and the simulation does not run.
 
-## 6. Limitations & Future Work
+### 5.2 Screenshots
+
+*Figure 4. CPU scheduling studio: Gantt chart, process-token stage and per-process metrics. (figure in the PDF report)*
+
+*Figure 5. Concurrency lab: dining philosophers with naive (deadlock) and resource-hierarchy modes. (figure in the PDF report)*
+
+*Figure 6. Banker's algorithm: animated safety check and resource-request simulator. (figure in the PDF report)*
+
+*Figure 7. Virtual memory: page-replacement frame table with hits, faults and Belady's anomaly demo. (figure in the PDF report)*
+
+*Figure 8. Disk & NVMe I/O scheduling: request queue and self-drawing head-movement path. (figure in the PDF report)*
+
+*Figure 9. Interactive kernel terminal bound to live simulator state. (figure in the PDF report)*
+
+*Figure 10. Exam Prep Arena: adaptive quiz with an explanation for every option. (figure in the PDF report)*
+
+### 5.3 Performance comparison
+
+The engines were run on standard textbook workloads. The results below match the published answers checked by the test suite.
+
+*Figure 11. Average waiting and turnaround time of the scheduling algorithms on the same workload. (figure in the PDF report)*
+
+*Figure 12. Round Robin Gantt chart (time quantum 4). (figure in the PDF report)*
+
+*Figure 13. Page faults of FIFO, LRU and Optimal against the number of frames. (figure in the PDF report)*
+
+*Figure 14. Belady's anomaly: FIFO faults rise from 9 to 10 when frames increase from 3 to 4. (figure in the PDF report)*
+
+*Figure 15. Head-movement paths of the disk scheduling algorithms. (figure in the PDF report)*
+
+**Observations.** SJF and SRTF give the lowest average waiting time but can starve long jobs; Round Robin gives the best response time. Optimal replacement is a lower bound on faults and LRU comes closest to it, while FIFO exhibits Belady's anomaly. SSTF and LOOK minimize head movement, while C-SCAN and C-LOOK give more uniform waiting times.
+
+## 6. Challenges, Limitations and Future Work
+
+**Challenges.** Getting tie-breaking exactly right (simultaneous arrivals at the instant a Round Robin quantum expires) required tick-level simulation and dedicated tests. Animating persistent process tokens smoothly needed the FLIP technique. Keeping coloured text readable on glass over photographs required measured contrast ratios and darker "ink" variants of the accent colours. Modelling concurrency in a single-threaded language required a deterministic semaphore model.
 
 **Limitations.** Scheduling is single-core and ignores context-switch cost and I/O bursts. The io_uring view is an illustrative cost model, not a benchmark. Contiguous allocation does not simulate paging hardware (TLB, multi-level page tables). The shell simulates commands rather than running a real kernel.
 
@@ -246,11 +331,49 @@ The suite (\`node tests/engine.test.js\`) loads the same engine code the browser
 - **Multi-core and MLFQ scheduling**, real-time EDF and Rate-Monotonic schedulability tests.
 - **TLB and multi-level page-table simulator** with effective-access-time calculation.
 - **File-system module** (inodes, contiguous/linked/indexed allocation, journaling and crash recovery).
+
+## 7. Conclusion
+
+OS-Learning Web App turns the core topics of an Operating Systems course into interactive, step-by-step simulations that run in any browser without installation. Separating pure engines from animated renderers made it possible to verify every algorithm against textbook answers with ${TEST_COUNT} automated checks while giving students a clear view of each decision. The io_uring visualizer and the kernel shell connect classic theory to how current kernels work, and the adaptive quiz supports exam preparation. The project met all of its objectives.
+
+## References
+
+[1] A. Silberschatz, P. B. Galvin and G. Gagne, *Operating System Concepts*, 10th ed. Hoboken, NJ: Wiley, 2018.
+
+[2] A. S. Tanenbaum and H. Bos, *Modern Operating Systems*, 4th ed. Boston: Pearson, 2015.
+
+[3] W. Stallings, *Operating Systems: Internals and Design Principles*, 9th ed. Pearson, 2018.
+
+[4] J. Axboe, "Efficient IO with io_uring," kernel.dk, 2019.
+
+[5] L. A. Belady, R. A. Nelson and G. S. Shedler, "An anomaly in space-time characteristics of certain programs running in a paging machine," *Communications of the ACM*, vol. 12, no. 6, 1969.
+
+[6] W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, 2023.
+
+## Appendix A: User Manual
+
+1. **Open the app.** Double-click \`index.html\` (Chrome, Edge, Firefox or Safari). No installation or internet connection is needed.
+2. **Choose a module** from the top navigation: CPU Scheduling, Concurrency Lab, Banker's Algorithm, Virtual Memory, Disk & NVMe I/O, Kernel Terminal or Exam Prep Arena.
+3. **Enter input** or load a preset (for example "Convoy Effect Trap" or "Belady's Anomaly Demo"). Invalid values are highlighted in red with a message.
+4. **Run and step.** Press Run, then use Play/Pause, Step Back, Step Forward and the speed control to follow each decision.
+5. **Use the shell.** Type \`help\` in the Kernel Terminal; try \`ps\`, \`top\`, \`kill P2\`, \`meminfo\`, \`neofetch\`.
+6. **Practise.** In Exam Prep Arena, choose Adaptive, In order or Shuffled mode.
+7. **Theme.** Use the top-bar buttons to switch light/dark mode and photographic/focus backgrounds.
+8. **Run the tests.** With Node.js installed: \`make test\` (or \`node tests/engine.test.js\`), 52 checks.
+9. **Source code:** https://github.com/sayedmansourfakhri/OS-Learning-Web-App
+
+## Appendix B: Contribution Table
+
+| Member | Enrollment | Contribution | Share |
+|---|---|---|---|
+| Mansour Fakhri | 01-134251-109 | CPU scheduling engine and UI, memory management, disk scheduling, app shell, design system and animations | 50% |
+| Usman Tariq | 01-134242-162 | Concurrency lab, io_uring visualizer, Banker's algorithm, kernel shell, adaptive quiz, test suite | 50% |
+| Both | — | Technical report, presentation slides, demo video and viva preparation | — |
 `;
 
   const DOCS = {
     proposal: { title: 'Project Proposal', icon: 'fa-file-signature', md: PROPOSAL },
-    report: { title: 'Technical Report (IEEE)', icon: 'fa-file-contract', md: REPORT },
+    report: { title: 'Technical Report', icon: 'fa-file-contract', md: REPORT },
   };
 
   /* ---------------- Minimal, safe Markdown renderer ----------------
