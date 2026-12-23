@@ -70,6 +70,7 @@ Operating Systems concepts such as preemptive scheduling, semaphores, deadlock a
 **Technical Report (Deliverable D3)** · Operating Systems Lab (CSL 320) · Bahria University, Islamabad E-8 Campus
 **Group:** Mansour Fakhri (01-134251-109) · Usman Tariq (01-134242-162) · **Submitted to:** Sabira Feroz · December 2026
 **Source code:** https://github.com/sayedmansourfakhri/OS-Learning-Web-App
+**Demo video:** https://github.com/sayedmansourfakhri/OS-Learning-Web-App/blob/main/media/OS_WebApp_Demo_video.mp4
 
 ## Abstract
 
@@ -361,6 +362,7 @@ OS-Learning Web App turns the core topics of an Operating Systems course into in
 7. **Theme.** Use the top-bar buttons to switch light/dark mode and photographic/focus backgrounds.
 8. **Run the tests.** With Node.js installed: \`make test\` (or \`node tests/engine.test.js\`), 52 checks.
 9. **Source code:** https://github.com/sayedmansourfakhri/OS-Learning-Web-App
+10. **Demo video (6 minutes):** https://github.com/sayedmansourfakhri/OS-Learning-Web-App/blob/main/media/OS_WebApp_Demo_video.mp4
 
 ## Appendix B: Contribution Table
 
