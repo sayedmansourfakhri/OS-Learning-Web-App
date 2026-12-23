@@ -9,6 +9,19 @@
 
 A 2026 "editorial spatial" redesign of the OS-Learning Web App: seven interactive Operating Systems simulators, a kernel shell, an adaptive exam-prep quiz and a built-in Project Proposal & IEEE-style Technical Report studio.
 
+
+## Screenshots
+
+![OS-Learning Web App](media/screenshots/1_cover.jpg)
+
+| CPU scheduling | Dining philosophers deadlock |
+|---|---|
+| ![CPU scheduling](media/screenshots/2_cpu_scheduling.jpg) | ![Deadlock](media/screenshots/4_dining_philosophers_deadlock.jpg) |
+| **Banker's algorithm** | **Belady's anomaly** |
+| ![Banker's algorithm](media/screenshots/5_bankers_algorithm.jpg) | ![Belady's anomaly](media/screenshots/6_beladys_anomaly.jpg) |
+
+More in [`media/screenshots`](media/screenshots).
+
 ## Run it
 
 Open `index.html` in Chrome, Edge, Firefox or Safari. No install or build step. Everything works offline, including the icons and background images (only the Google Fonts fall back to system fonts when offline).
