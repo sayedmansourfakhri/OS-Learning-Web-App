@@ -3,6 +3,7 @@
 **Engineered by Mansour Fakhri & Usman Tariq** · Operating Systems · BSCS Semester 5
 
 **Repository:** https://github.com/sayedmansourfakhri/OS-Learning-Web-App  
+**Demo video (6 min):** [media/OS_WebApp_Demo_video.mp4](media/OS_WebApp_Demo_video.mp4)  
 **Course:** Operating Systems Lab (CSL 320) · Bahria University Islamabad · Instructor: Sabira Feroz  
 **Group:** Mansour Fakhri (01-134251-109) · Usman Tariq (01-134242-162)
 
@@ -78,6 +79,6 @@ make zip    # package the project
 | D1 | Project proposal (PDF, 2 pages) | submitted on LMS |
 | D2 | Source code (this repository) | `index.html`, `css/`, `js/`, `tests/`, `Makefile`, `README.md` |
 | D3 | Technical report (PDF, 17 pages) | submitted on LMS |
-| D4 | Demo video | to be added |
+| D4 | Demo video (6 min) | `media/OS_WebApp_Demo_video.mp4` |
 | D5 | Presentation slides | Canva: https://canva.link/6icygtqssgueoqe |
 | D6 | Individual contribution form | to be signed by both members |
