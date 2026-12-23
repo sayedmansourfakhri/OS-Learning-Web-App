@@ -11,7 +11,7 @@ run:
 	@xdg-open index.html 2>/dev/null || open index.html 2>/dev/null || true
 
 zip:
-	zip -r OS-Learning-Web-App.zip index.html css js assets vendor tests README.md Makefile
+	zip -r OS-Learning-Web-App.zip index.html css js assets vendor tests docs README.md Makefile
 
 clean:
 	rm -f OS-Learning-Web-App.zip

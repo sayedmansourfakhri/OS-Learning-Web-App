@@ -89,9 +89,9 @@ make zip    # package the project
 
 | # | Deliverable | Location |
 |---|---|---|
-| D1 | Project proposal (PDF, 2 pages) | submitted on LMS |
+| D1 | Project proposal (PDF, 2 pages) | `docs/OS_WebApp_Proposal.pdf` |
 | D2 | Source code (this repository) | `index.html`, `css/`, `js/`, `tests/`, `Makefile`, `README.md` |
-| D3 | Technical report (PDF, 17 pages) | submitted on LMS |
+| D3 | Technical report (PDF, 17 pages) | `docs/OS_WebApp_Report.pdf` |
 | D4 | Demo video (6 min) | `media/OS_WebApp_Demo_video.mp4` |
-| D5 | Presentation slides | Canva: https://canva.link/6icygtqssgueoqe |
-| D6 | Individual contribution form | to be signed by both members |
+| D5 | Presentation slides (10 slides) | `docs/OS_WebApp_Presentation.pptx` |
+| D6 | Individual contribution form | `docs/OS_WebApp_Contribution_Form.pdf` |
